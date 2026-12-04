@@ -27,7 +27,7 @@ function ProjectCard({ project }: { project: Project }) {
             alt=""
             fill
             sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 85vw"
-            className="object-cover object-top transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className="object-cover object-top"
           />
         ) : (
           <span
@@ -39,7 +39,9 @@ function ProjectCard({ project }: { project: Project }) {
         )}
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-2">
-        <h3 className="max-w-full min-w-0 basis-[max-content] font-semibold tracking-tight underline-offset-4 group-hover:underline">
+        <h3
+          className={`max-w-full min-w-0 basis-[max-content] font-semibold tracking-tight underline-offset-4 ${project.url ? "group-hover:underline" : ""}`}
+        >
           {project.name}
         </h3>
         <Badge
@@ -68,10 +70,15 @@ function ProjectCard({ project }: { project: Project }) {
 
   const className = [
     "group flex h-full w-full flex-1 flex-col rounded-2xl border border-foreground/15 bg-card p-2",
-    "outline-none transition-[border-color,box-shadow] duration-200",
-    "hover:border-foreground/40 hover:shadow-[0_18px_40px_-28px_rgba(0,0,0,0.45)]",
-    "focus-visible:ring-[3px] focus-visible:ring-ring/50",
-    "dark:hover:shadow-[0_18px_40px_-28px_rgba(0,0,0,0.8)]",
+    "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+    project.url
+      ? [
+          "transition-[scale,border-color] duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)]",
+          "active:scale-[0.98]",
+          "[@media(hover:hover)_and_(pointer:fine)]:hover:border-foreground/40",
+          "motion-reduce:transition-none motion-reduce:active:scale-100",
+        ].join(" ")
+      : "",
   ].join(" ");
 
   return project.url ? (
@@ -109,36 +116,35 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
     };
   }, [update, projects.length]);
 
-  const scrollByCard = (direction: -1 | 1) => {
+  const scrollByCard = (direction: -1 | 1, behavior: ScrollBehavior) => {
     const el = scroller.current;
     if (!el) return;
     const card = el.querySelector<HTMLElement>("[data-project-card]");
     const styles = getComputedStyle(el);
     const gap = Number.parseFloat(styles.columnGap || styles.gap) || 0;
     const amount = (card?.offsetWidth ?? el.clientWidth) + gap;
+    el.scrollBy({ left: direction * amount, behavior });
+  };
+
+  const scrollFromPointer = (direction: -1 | 1) => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollBy({ left: direction * amount, behavior: reduce ? "auto" : "smooth" });
+    scrollByCard(direction, reduce ? "auto" : "smooth");
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "ArrowRight") {
-      event.preventDefault();
-      scrollByCard(1);
-    } else if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      scrollByCard(-1);
-    }
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    // Arrows are a repeated control. Skip the slide so the track keeps up with the key.
+    scrollByCard(event.key === "ArrowRight" ? 1 : -1, "auto");
   };
 
   const overflow = canPrev || canNext;
 
   return (
     <div
-      className="relative outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       role="region"
       aria-roledescription="carousel"
       aria-label="AI Lab projects"
-      tabIndex={0}
       onKeyDown={onKeyDown}
     >
       {overflow && (
@@ -149,7 +155,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             size="icon"
             aria-label="Previous projects"
             disabled={!canPrev}
-            onClick={() => scrollByCard(-1)}
+            onClick={() => scrollFromPointer(-1)}
           >
             <ChevronLeft />
           </Button>
@@ -159,25 +165,35 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             size="icon"
             aria-label="Next projects"
             disabled={!canNext}
-            onClick={() => scrollByCard(1)}
+            onClick={() => scrollFromPointer(1)}
           >
             <ChevronRight />
           </Button>
         </div>
       )}
-      <div
-        ref={scroller}
-        className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
-      >
+      <div className="relative -mx-4 sm:mx-0">
+        <div
+          ref={scroller}
+          className="flex snap-x snap-proximity scroll-ps-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none] sm:scroll-ps-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+        >
         {projects.map((project) => (
           <div
             key={project.name}
             data-project-card
-            className="flex w-[85%] shrink-0 snap-start sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)]"
+            className="flex w-[85%] shrink-0 snap-start sm:w-[calc((100%-1rem-4rem)/2)] lg:w-[calc((100%-2rem-4rem)/3)]"
           >
             <ProjectCard project={project} />
           </div>
         ))}
+        </div>
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-background to-transparent transition-opacity duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${canPrev ? "opacity-100" : "opacity-0"}`}
+        />
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-background to-transparent transition-opacity duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${canNext ? "opacity-100" : "opacity-0"}`}
+        />
       </div>
     </div>
   );
