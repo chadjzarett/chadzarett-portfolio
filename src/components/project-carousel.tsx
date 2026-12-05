@@ -38,9 +38,9 @@ function ProjectCard({ project }: { project: Project }) {
           </span>
         )}
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-2">
+      <div className="mt-4 flex items-start justify-between gap-3 px-2">
         <h3
-          className={`max-w-full min-w-0 basis-[max-content] font-semibold tracking-tight underline-offset-4 ${project.url ? "group-hover:underline" : ""}`}
+          className={`min-w-0 font-semibold tracking-tight underline-offset-4 ${project.url ? "group-hover:underline" : ""}`}
         >
           {project.name}
         </h3>

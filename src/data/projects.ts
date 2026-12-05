@@ -30,6 +30,14 @@ export type Project = {
  */
 export const projects: Project[] = [
   {
+    name: "Kru Mobile App: Daily Bed Making Habit Tracker",
+    description:
+      "Kru is a morning app built around one habit: making the bed. You take a live photo, Gemini checks that the bed is actually made, and the streak only moves on a pass.",
+    url: "https://www.getkru.app/",
+    image: "/projects/kru.png",
+    stack: ["Vision", "Gemini", "Expo", "React Native"],
+  },
+  {
     name: "MockData AI",
     description:
       "Describe a dataset or drop in a screenshot of your UI and get realistic CSV or JSON in seconds. Built for developers and QA who need sample data that looks real, with no account required.",
@@ -70,14 +78,5 @@ export const projects: Project[] = [
     status: "waitlist",
     image: "/projects/mitzvah-mentor.png",
     stack: ["Expo", "React Native", "Convex"],
-  },
-  {
-    name: "Kru Mobile App: Daily Bed Making Habit Tracker",
-    description:
-      "Kru is a morning app built around one habit: making the bed. You take a live photo, Gemini checks that the bed is actually made, and the streak only moves on a pass.",
-    url: "https://www.getkru.app/",
-    status: "app-store-review",
-    image: "/projects/kru.png",
-    stack: ["Vision", "Gemini", "Expo", "React Native"],
   },
 ];
